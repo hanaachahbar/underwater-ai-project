@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening Underwater for Crime</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Listening Underwater for Crime</h1>
+    <p>Acoustic detection of illegal fishing in marine protected areas</p>
+  </div>
+  <span class="badge">SIMULATION · synthetic sound, fictional vessels and zone</span>
+  <nav id="tabs">
+    <button data-tab="control" class="active">Control room</button>
+    <button data-tab="audit">Audit &amp; appeals</button>
+    <button data-tab="report">Reliability report</button>
+    <button data-tab="about">How it works</button>
+  </nav>
+</header>
+
+<main id="control" class="tab active">
+  <aside class="card">
+    <h2>1. Send a vessel</h2>
+    <div id="scenarios"></div>
+    <h2>Sea and thresholds</h2>
+    <label>Signal-to-noise <output id="snrOut"></output>
+      <input type="range" id="snr" min="-10" max="18" step="1"></label>
+    <label>τ minimum class confidence <output id="tauOut"></output>
+      <input type="range" id="tau" min="0.3" max="0.99" step="0.01"></label>
+    <label>δ maximum signature distance <output id="deltaOut"></output>
+      <input type="range" id="delta" min="0.2" max="2.2" step="0.02"></label>
+    <p class="hint">Calibration sandbox. In the real system, a threshold change needs governance approval.</p>
+  </aside>
+
+  <section class="middle">
+    <div class="card">
+      <h2>2. What the system does</h2>
+      <p id="story" class="story">Choose a vessel on the left.</p>
+      <ol id="steps"></ol>
+    </div>
+    <div class="card">
+      <h2>Protected zone <small>fictional · distances in km</small></h2>
+      <svg id="map" viewBox="0 0 700 430" role="img" aria-label="Map of the protected zone"></svg>
+    </div>
+    <div class="card">
+      <h2>Evidence: spectrogram <small>0–4 kHz, 3 s</small>
+        <button id="play" disabled>▶ Listen</button></h2>
+      <canvas id="spectrogram" width="680" height="180"></canvas>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h2>3. Alert queue <small>ranked by priority</small></h2>
+      <div id="queue"><p class="hint">No alerts yet.</p></div>
+    </div>
+    <div class="card">
+      <h2>4. Human decision</h2>
+      <div id="detail"><p class="hint">Select an alert. The system never starts enforcement by itself.</p></div>
+    </div>
+  </section>
+</main>
+
+<main id="audit" class="tab">
+  <div class="card">
+    <h2>Appeals</h2>
+    <div id="appeals"></div>
+  </div>
+  <div class="card">
+    <h2>Audit log <button id="verify">Check integrity</button> <span id="verifyOut"></span></h2>
+    <p class="hint">Each entry includes a fingerprint of the one before, so editing history is detectable. This demo uses a simple hash held in memory; a real system needs cryptographic, protected storage.</p>
+    <table id="log"></table>
+  </div>
+</main>
+
+<main id="report" class="tab">
+  <div class="card">
+    <h2>Reliability report <small>at the current τ and δ</small></h2>
+    <p class="warn">Measured on 210 synthetic recordings. These numbers show how reporting would work. They say nothing about real-world accuracy.</p>
+    <div id="metrics"><p class="hint">Computing…</p></div>
+  </div>
+  <div class="card">
+    <h2>Alerts in this session</h2>
+    <div id="session"></div>
+  </div>
+</main>
+
+<main id="about" class="tab">
+  <div class="card">
+    <h2>Three layers</h2>
+    <table>
+      <tr><th>Layer</th><th>In the design</th><th>In this demo</th></tr>
+      <tr><td>1. Edge node</td><td>Hydrophone arrays, event detector, compact CNN, open-set test</td><td>Synthetic two-channel audio at 8 kHz, real energy detector and spectra; a nearest-prototype classifier replaces the CNN</td></tr>
+      <tr><td>2. Shore centre</td><td>Triangulation, Kalman tracking, AIS and registry cross-check, rule-based priority</td><td>Real GCC-PHAT bearings and intersection, sample AIS and registry, the Table 4 rules; no tracking over time</td></tr>
+      <tr><td>3. Humans</td><td>Operator decision, expert review, appeals, governed retraining</td><td>Decision, expert label, patrol outcome, appeal and audit log; no retraining</td></tr>
+    </table>
+    <h2>Ethical safeguards you can try</h2>
+    <ul>
+      <li><b>Human gate:</b> a patrol is sent only after a person reviews the evidence and writes a reason.</li>
+      <li><b>Honest uncertainty:</b> an unfamiliar sound stays UNKNOWN and is not forced into the nearest class.</li>
+      <li><b>Proportionality:</b> small-scale craft produce advisories, not critical alerts.</li>
+      <li><b>Contestability:</b> a dispatched alert can be appealed, with the evidence kept.</li>
+      <li><b>Measurable error:</b> move δ and watch false acceptances and false rejections trade off.</li>
+    </ul>
+    <h2>Limits</h2>
+    <ul>
+      <li>An acoustic detection is not proof of illegal fishing. A patrol has to verify it.</li>
+      <li>The system recognises vessel sounds, not fishing behaviour.</li>
+      <li>Hydrophones cover entry corridors only. Real range depends on depth, noise and propagation.</li>
+      <li>Real recordings from the local sea are needed before any operational use.</li>
+    </ul>
+  </div>
+</main>
+
+<script src="engine.js"></script>
+<script src="scenarios.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
